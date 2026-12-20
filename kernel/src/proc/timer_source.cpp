@@ -16,9 +16,10 @@ void timer_source::initialize_sources() {
     if (!available)
       continue;
 
-    if (p->type() < best) {
+    std::uint8_t u8type = static_cast<std::uint8_t>(p->type());
+    if (u8type < best) {
       s_pCurrent = p.get();
-      best = p->type();
+      best = u8type;
     }
   }
 

@@ -13,8 +13,10 @@
 namespace proc {
 class timer_source {
 public:
-  static inline constexpr std::uint8_t TYPE_LAPIC_TSC = 0;
-  static inline constexpr std::uint8_t TYPE_HPET = 1;
+  enum class timer_type {
+    lapic_tsc,
+    hpet,
+  };
 
 private:
   static std::vector<std::unique_ptr<timer_source>> s_sources;
@@ -29,7 +31,7 @@ public:
 
   static timer_source *current();
 
-  inline constexpr virtual std::uint8_t type() const = 0;
+  inline constexpr virtual timer_type type() const = 0;
   inline constexpr virtual std::string_view name() const = 0;
   inline constexpr virtual bool is_local() const = 0;
 

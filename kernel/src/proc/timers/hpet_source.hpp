@@ -17,9 +17,7 @@ private:
   }
 
 public:
-  inline constexpr std::uint8_t type() const override {
-    return timer_source::TYPE_HPET;
-  }
+  inline constexpr timer_type type() const override { return timer_type::hpet; }
 
   inline constexpr std::string_view name() const override { return "hpet"; }
   inline constexpr bool is_local() const override { return false; }
