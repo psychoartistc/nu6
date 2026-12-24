@@ -1,4 +1,5 @@
 #include <modules/api.hpp>
+#include <logging/logging.hpp>
 
 namespace module {
 extern "C" {
@@ -12,6 +13,8 @@ void initialize_some(module_init_order order) {
         current->init) {
       current->init();
       current->initialized = true;
+      pr_info("module \'%.*s\' initialized!", current->name.size(),
+              current->name.data());
     }
   }
 }

@@ -1,4 +1,5 @@
 #include <arch/smp/core.hpp>
+#include <mm/address_space.hpp>
 #include <proc/process.hpp>
 #include <utils/init_phase.hpp>
 #include <arch/stack.hpp>
@@ -23,7 +24,7 @@ void core::on_launch(bool bsp) {
   //  wait until allocators are initialized
   utils::init_phase::wait_for(utils::e_init_states::allocator_ready);
   // pr_info("after allocator ready");
-  ::mm::get_kernel_pt().switch_to();
+  ::mm::kernel_address_space::kernel().page_table().switch_to();
   // all these stacks should never be
   // deleted when our kernel is ran
   m_stack = stack::new_kernel();

@@ -37,8 +37,6 @@ private:
   spinlock_mutex_irq &operator=(const spinlock_mutex_irq &) = delete;
 
 public:
-  spinlock_mutex_irq() = default;
-
   std::uint64_t lock() noexcept {
     std::uint64_t rflags = arch::irq::read_rflags();
 

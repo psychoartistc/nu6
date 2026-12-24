@@ -1,7 +1,7 @@
 #include <proc/timers/hpet.hpp>
+#include <mm/address_space.hpp>
 #include <vendor/magic_enum.hpp>
 #include <hardware/controllers/ioapic.hpp>
-#include <mm/kernel_mm.hpp>
 #include <proc/timers/pit.hpp>
 #include <utils/math.hpp>
 #include <std/stubs/uint128.hpp>
@@ -115,8 +115,9 @@ hpet::initialize(std::function<void(arch::interrupt_frame *)> fn) {
     return std::unexpected<error_code>(error_code::no_physical_base);
   }
 
-  auto &tree = mm::get_kernel_vma_tree();
-  auto &pt = mm::get_kernel_pt();
+  auto &kspace = mm::kernel_address_space::kernel();
+  auto &tree = kspace.vma_tree();
+  auto &pt = kspace.page_table();
 
   mm::vma *res = tree.allocate(mm::PAGE_SIZE);
   if (!res)

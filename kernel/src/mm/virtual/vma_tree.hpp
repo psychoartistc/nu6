@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mm/stl.hpp>
 #include <utils/bitflags.hpp>
 #include <mm/virtual/protection.hpp>
 #include <utils/fmt.hpp>
@@ -10,6 +11,7 @@
 #include <utils/panic.hpp>
 #include <mm/common.hpp>
 #include <std/dsa/rbtree.hpp>
+#include <mm/physical/slub_backend.hpp>
 
 namespace mm {
 
@@ -54,9 +56,13 @@ private:
   logging::named_logger m_logger{"vma_tree"};
 
 public:
-  vma_tree(std::pair<std::uintptr_t, std::uintptr_t> p)
-      : m_vasStart((p.first + PAGE_SIZE - 1) & ~std::uintptr_t(PAGE_SIZE - 1)),
-        m_vasEnd(p.second & ~std::uintptr_t(PAGE_SIZE - 1)) {
+  // vma_tree(const vma_tree &) = delete;
+  // vma_tree &operator=(const vma_tree &) = delete;
+
+  void initialize(std::pair<std::uintptr_t, std::uintptr_t> p) {
+    m_vasStart = (p.first + PAGE_SIZE - 1) & ~std::uintptr_t(PAGE_SIZE - 1);
+    m_vasEnd = p.second & ~std::uintptr_t(PAGE_SIZE - 1);
+
     std::size_t bytes = m_vasEnd - m_vasStart;
     std::array<char, utils::FMT_SIZE_BUFSIZE> buff{};
     utils::fmt_size(buff, bytes);
@@ -64,19 +70,9 @@ public:
     m_logger.info("managing %s virtual address space", buff.data());
   }
 
-  vma_tree(std::uintptr_t vasStart, std::uintptr_t vasEnd)
-      : m_vasStart((vasStart + PAGE_SIZE - 1) & ~std::uintptr_t(PAGE_SIZE - 1)),
-        m_vasEnd(vasEnd & ~std::uintptr_t(PAGE_SIZE - 1)) {
-    std::size_t bytes = m_vasEnd - m_vasStart;
-    std::array<char, utils::FMT_SIZE_BUFSIZE> buff{};
-    utils::fmt_size(buff, bytes);
-
-    m_logger.info("managing %s virtual address space", buff.data(), m_vasStart,
-                  m_vasEnd);
+  void initialize(std::uintptr_t vasStart, std::uintptr_t vasEnd) {
+    initialize(std::make_pair(vasStart, vasEnd));
   }
-
-  vma_tree(const vma_tree &) = delete;
-  vma_tree &operator=(const vma_tree &) = delete;
 
   std::uintptr_t address_space_start() const { return m_vasStart; }
   std::uintptr_t address_space_end() const { return m_vasEnd; }
@@ -194,4 +190,9 @@ public:
     return true;
   }
 };
+
+using kernel_vma_allocator_t =
+    slub_stl_allocator<vma, PAGE_SIZE, page_slub_backend, false>;
+
+using kernel_vma_tree_t = vma_tree<kernel_vma_allocator_t>;
 } // namespace mm

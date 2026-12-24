@@ -1,14 +1,26 @@
 #pragma once
 
-#include <mm/virtual/slub_backend.hpp>
-#include <mm/kernel_mm.hpp>
+#include <mm/virtual/vma_tree.hpp>
+#include <mm/virtual/page_table.hpp>
 #include <mm/virtual/aslr.hpp>
 
 namespace mm {
 using user_vma_tree_t = vma_tree<>;
 
+template <typename T_vma> class address_space;
+
+using user_address_space = address_space<user_vma_tree_t>;
+using kernel_address_space = address_space<kernel_vma_tree_t>;
+
+struct base_address_space {
+  static kernel_address_space s_kernelSpace;
+};
+
 // address space for a userland process
-template <typename T_vma> class address_space {
+// c++ has a weird inheritance rule so we inherit
+// base_address_space because we need the static variable
+// to be initialized only once
+template <typename T_vma> class address_space : base_address_space {
 private:
   std::pair<std::uintptr_t, std::uintptr_t> m_bounds{};
 
@@ -16,13 +28,24 @@ private:
   page_table m_pageTable{};
 
 public:
-  address_space()
+  void initialize()
     requires std::same_as<T_vma, kernel_vma_tree_t>
-      : m_bounds(aslr_manager::generate_kernel()), m_vmaTree(m_bounds) {}
-
-  address_space()
+  {
+    m_bounds = aslr_manager::generate_kernel();
+    m_vmaTree.initialize(m_bounds);
+    m_pageTable.initialize();
+  }
+  void initialize()
     requires std::same_as<T_vma, user_vma_tree_t>
-      : m_bounds(aslr_manager::generate_user()), m_vmaTree(m_bounds) {}
+  {
+    m_bounds = aslr_manager::generate_user();
+    m_vmaTree.initialize(m_bounds);
+    m_pageTable.initialize();
+  }
+
+  static kernel_address_space &kernel() { return s_kernelSpace; }
+
+  static void initialize_kernel() { s_kernelSpace.initialize(); }
 
   std::pair<std::uintptr_t, std::uintptr_t> bounds() const { return m_bounds; }
 
@@ -43,12 +66,12 @@ public:
 
     if (no_demand_paging) {
       // map immediately
-      auto res2 = map_vma(m_pageTable, *res, prot, bypass_wxorx);
+      auto res2 = m_pageTable.map_vma(*res, prot, bypass_wxorx);
       if (!res2)
         return std::unexpected<page_table::error_code>(res2.error());
     }
 
-    res->bypass_wxorx = bypass_wxorx;
+    res->flags.set(vma::vma_flags::bypass_wxorx, bypass_wxorx);
     res->protect = prot;
 
     // in demand paging, mapping and physical allocation
@@ -63,7 +86,8 @@ public:
       return std::unexpected<page_table::error_code>(
           page_table::error_code::tree_error);
 
-    if (area->flags.test(vma::vma_flags::mapped)) {
+    bool mapped = area->flags.test(vma::vma_flags::mapped);
+    if (mapped) {
       for (std::size_t i = 0; i < area->count; i++) {
         std::uintptr_t virt = area->address + i * PAGE_SIZE;
         auto res = m_pageTable.physical_of(virt);
@@ -81,9 +105,8 @@ public:
     }
 
     area->flags.set(vma::vma_flags::mapped, false);
-    bool a = m_vmaTree.free({area->address, area->count, area->protect,
-                             area->flags.test(vma::vma_flags::bypass_wxorx),
-                             area->flags.test(vma::vma_flags::mapped)});
+    bool a = m_vmaTree.free(
+        {area->address, area->count, area->protect, area->flags});
     if (!a) {
       pr_warn("failed to free vma [0x%p, 0x%p] back to tree", area->address,
               area->address + area->count * PAGE_SIZE);
@@ -95,6 +118,4 @@ public:
   }
 };
 
-using user_address_space = address_space<user_vma_tree_t>;
-using kernel_address_space = address_space<kernel_vma_tree_t>;
 } // namespace mm

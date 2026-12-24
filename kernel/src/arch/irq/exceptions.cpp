@@ -4,7 +4,6 @@
 #include <arch/irq/irq_dispatcher.hpp>
 #include <arch/mm/paging.hpp>
 #include <proc/process.hpp>
-#include <mm/virtual/allocator.hpp>
 
 namespace arch::irq {
 logging::named_logger exceptions::s_logger{"exceptions"};
@@ -15,13 +14,17 @@ void exceptions::handle_page_fault() {
   auto currentProc = proc::process::current();
   if (!currentProc) {
     // we are faulting in kernel space
-    auto &tree = kmm::get_kernel_vma_tree();
+    auto &kspace = kmm::kernel_address_space::kernel();
+    auto &tree = kspace.vma_tree();
+    auto &pt = kspace.page_table();
+
     kmm::vma *found = tree.find(faulting);
     if (!found)
       utils::panic("page fault in kernel mode at 0x%p", faulting);
     else {
-      auto res = kmm::map_vma(kmm::get_kernel_pt(), *found, found->protect,
-                              found->bypass_wxorx);
+      auto res =
+          pt.map_vma(*found, found->protect,
+                     found->flags.test(kmm::vma::vma_flags::bypass_wxorx));
       if (res)
         pr_info("demand paged");
       else
@@ -38,7 +41,8 @@ void exceptions::handle_page_fault() {
   if (!found)
     currentProc->on_exception(CPU_EXCEPT_PAGE_FAULT);
   else {
-    auto res = kmm::map_vma(pt, *found, found->protect, found->bypass_wxorx);
+    auto res = pt.map_vma(*found, found->protect,
+                          found->flags.test(kmm::vma::vma_flags::bypass_wxorx));
     if (!res)
       s_logger.error(
           "failed to map demand paged vma [0x%p, 0x%p] to process %d",

@@ -1,6 +1,6 @@
 #include <hardware/controllers/lapic.hpp>
 #include <vendor/magic_enum.hpp>
-#include <mm/kernel_mm.hpp>
+#include <mm/address_space.hpp>
 #include <mm/virtual/vma_tree.hpp>
 #include <arch/io/msr.hpp>
 
@@ -24,12 +24,13 @@ void lapic::initialize(std::uintptr_t base) {
   s_physBase = base;
   s_isX2Apic = (arch::io::rdmsr(MSR_IA32_APIC_BASE) & APIC_BASE_X2APIC_EN) != 0;
 
-  auto &vma_tree = mm::get_kernel_vma_tree();
+  auto &kspace = mm::kernel_address_space::kernel();
+  auto &vma_tree = kspace.vma_tree();
 
   mm::vma *vma = vma_tree.allocate(mm::PAGE_SIZE);
   assert(vma && "failed to allocate vma for lapic, fatal");
 
-  auto &pt = mm::get_kernel_pt();
+  auto &pt = kspace.page_table();
   auto res = pt.map(base, vma->address, utils::mmio::PROT);
   if (!res)
     utils::panic("failed to map lapic to virtual memory, fatal: %s",

@@ -1,7 +1,7 @@
 #include <hardware/controllers/ioapic.hpp>
 #include <arch/irq/common.hpp>
 #include <vendor/magic_enum.hpp>
-#include <mm/kernel_mm.hpp>
+#include <mm/address_space.hpp>
 
 namespace hardware::ctl {
 
@@ -28,8 +28,10 @@ void ioapic::write(std::uint8_t reg, std::uint32_t val) {
 }
 
 ioapic::ioapic(acpi::madt_ioapic entry) : m_madtEntry(entry) {
-  auto &tree = mm::get_kernel_vma_tree();
-  auto &pt = mm::get_kernel_pt();
+
+  auto &kspace = mm::kernel_address_space::kernel();
+  auto &tree = kspace.vma_tree();
+  auto &pt = kspace.page_table();
 
   mm::vma *res = tree.allocate(4096);
   if (!res) {

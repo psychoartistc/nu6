@@ -1,5 +1,4 @@
 #include <std/memory.hpp>
-#include <mm/kernel_mm.hpp>
 #include <mm/virtual/vma_tree.hpp>
 #include <utils/math.hpp>
 #include <limine.h>
@@ -22,6 +21,7 @@
 #include <mm/stl.hpp>
 #include <utils/rng.hpp>
 #include <mm/virtual/aslr.hpp>
+#include <mm/address_space.hpp>
 
 extern "C" void kmain() {
   cxxabi::call_global_ctors();
@@ -33,13 +33,9 @@ extern "C" void kmain() {
   if (!r)
     utils::panic("failed to initialize page allocator");
 
+  mm::kernel_address_space::initialize_kernel();
+  mm::kernel_address_space::kernel().page_table().clone_bootloader_pages();
   arch::smp::core_manager::launch_all();
-
-  // initialize pt and the vma tree
-  auto &pt = mm::get_kernel_pt();
-  auto &tree = mm::get_kernel_vma_tree();
-  (void)pt;
-  (void)tree;
 
   utils::init_phase::checkpoint(utils::e_init_states::allocator_ready);
 

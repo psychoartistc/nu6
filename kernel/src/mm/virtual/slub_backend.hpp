@@ -1,7 +1,8 @@
 #pragma once
 
+#include <mm/address_space.hpp>
 #include <mm/slub.hpp>
-#include <mm/kernel_mm.hpp>
+
 #include <vendor/magic_enum.hpp>
 
 namespace mm {
@@ -18,9 +19,9 @@ private:
 
 public:
   void *allocate(std::size_t size) {
-    auto res = allocate_virtual<kernel_vma_allocator_t>(
-        get_kernel_vma_tree(), get_kernel_pt(), size, SLUB_SLAB_PROT,
-        !SLUB_SLAB_DEMAND_PAGING, false);
+    auto &kspace = kernel_address_space::kernel();
+    auto res = kspace.allocate_virtual(size, SLUB_SLAB_PROT,
+                                       !SLUB_SLAB_DEMAND_PAGING, false);
     if (!res) {
       m_logger.warn("bad allocation! size: %zu, error: %s", size,
                     magic_enum::enum_name(res.error()));
@@ -32,8 +33,9 @@ public:
 
   void deallocate(void *p, std::size_t s) {
     (void)s;
-    auto res = free_virtual<kernel_vma_allocator_t>(get_kernel_vma_tree(),
-                                                    get_kernel_pt(), p);
+
+    auto &kspace = kernel_address_space::kernel();
+    auto res = kspace.free_virtual(p);
     if (!res) {
       m_logger.warn("failed to free virtual! size: %zu, error: %s", s,
                     magic_enum::enum_name(res.error()));

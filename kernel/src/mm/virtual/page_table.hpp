@@ -115,7 +115,7 @@ private:
   std::spinlock_mutex m_mtx{};
 
 public:
-  page_table();
+  void initialize();
   ~page_table();
 
   std::expected<void, error_code> map(std::uintptr_t phys, std::uintptr_t virt,

@@ -66,7 +66,7 @@ page_table::clone_level(std::uint64_t *dst, const std::uint64_t *src,
   return {};
 }
 
-page_table::page_table() {
+void page_table::initialize() {
   auto res = alloc_table();
   if (!res)
     utils::panic("error when allocating kernel pml4: %s",

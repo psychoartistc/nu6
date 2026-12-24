@@ -14,7 +14,7 @@ concept scoped_enum =
 template <scoped_enum E, std::size_t N = static_cast<std::size_t>(E::count)>
 class bitflags {
 private:
-  std::bitset<N> bits_;
+  std::bitset<N> m_bits;
 
   static constexpr std::size_t to_index(E flag) noexcept {
     return static_cast<std::underlying_type_t<E>>(flag);
@@ -29,49 +29,49 @@ public:
   }
 
   constexpr bitflags &set(E flag, bool value = true) noexcept {
-    bits_.set(to_index(flag), value);
+    m_bits.set(to_index(flag), value);
     return *this;
   }
 
   constexpr bitflags &reset(E flag) noexcept {
-    bits_.reset(to_index(flag));
+    m_bits.reset(to_index(flag));
     return *this;
   }
 
   constexpr bitflags &flip(E flag) noexcept {
-    bits_.flip(to_index(flag));
+    m_bits.flip(to_index(flag));
     return *this;
   }
 
   [[nodiscard]] constexpr bool test(E flag) const noexcept {
-    return bits_.test(to_index(flag));
+    return m_bits.test(to_index(flag));
   }
 
-  [[nodiscard]] constexpr bool any() const noexcept { return bits_.any(); }
-  [[nodiscard]] constexpr bool none() const noexcept { return bits_.none(); }
+  [[nodiscard]] constexpr bool any() const noexcept { return m_bits.any(); }
+  [[nodiscard]] constexpr bool none() const noexcept { return m_bits.none(); }
   [[nodiscard]] constexpr std::size_t count() const noexcept {
-    return bits_.count();
+    return m_bits.count();
   }
 
   constexpr bitflags operator|(const bitflags &other) const noexcept {
     bitflags result = *this;
-    result.bits_ |= other.bits_;
+    result.m_bits |= other.m_bits;
     return result;
   }
 
   constexpr bitflags &operator|=(const bitflags &other) noexcept {
-    bits_ |= other.bits_;
+    m_bits |= other.m_bits;
     return *this;
   }
 
   constexpr bitflags operator&(const bitflags &other) const noexcept {
     bitflags result = *this;
-    result.bits_ &= other.bits_;
+    result.m_bits &= other.m_bits;
     return result;
   }
 
   constexpr bitflags &operator&=(const bitflags &other) noexcept {
-    bits_ &= other.bits_;
+    m_bits &= other.m_bits;
     return *this;
   }
 
