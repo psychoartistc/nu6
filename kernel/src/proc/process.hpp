@@ -13,7 +13,7 @@ public:
 private:
   // if this is null that means we are in kernel space
 private:
-  mm::address_space m_addressSpace;
+  mm::user_address_space m_addressSpace;
   std::vector<pointer> m_children;
 
   static pointer s_pCurrent;
@@ -23,7 +23,7 @@ public:
 
   void on_exception(std::uint64_t int_no);
 
-  mm::address_space &address_space();
+  mm::user_address_space &address_space();
 
   static pointer current();
   static void enter_kernel();

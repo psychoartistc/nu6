@@ -21,7 +21,14 @@ std::uintptr_t task::initialize_stack() {
   return reinterpret_cast<std::uintptr_t>(sp);
 }
 
-task::task(std::function<void()> fn) : m_taskFn(fn) {
+std::shared_ptr<task> task::s_current = nullptr;
+
+void task::set_current(std::shared_ptr<task> t) { s_current = t; }
+
+std::shared_ptr<task> task::current() { return s_current; }
+
+task::task(std::function<void()> fn, std::int8_t nice, bool kernel)
+    : m_taskFn(fn), m_bIsKernel(kernel), m_nice(nice) {
   m_taskArg = &m_taskFn;
   m_taskFnPtr = [](void *arg) {
     std::function<void()> *ptr = reinterpret_cast<std::function<void()> *>(arg);

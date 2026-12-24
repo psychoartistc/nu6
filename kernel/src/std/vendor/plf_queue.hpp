@@ -1783,6 +1783,7 @@ public:
 };
 #endif
 
+template <typename T> using queue = plf::queue<T>;
 } // namespace std
 
 #ifdef PLF_QUEUE_DEFINES

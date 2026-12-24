@@ -8,7 +8,7 @@ void process::on_exception(std::uint64_t fault) {
 
 void process::set_current() { s_pCurrent = shared_from_this(); }
 
-mm::address_space &process::address_space() { return m_addressSpace; }
+mm::user_address_space &process::address_space() { return m_addressSpace; }
 
 std::shared_ptr<process> process::s_pCurrent{nullptr};
 
