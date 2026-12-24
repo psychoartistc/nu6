@@ -1,5 +1,6 @@
 #pragma once
 
+#include <utils/bitflags.hpp>
 #include <mm/virtual/protection.hpp>
 #include <utils/fmt.hpp>
 #include <logging/logging.hpp>
@@ -13,6 +14,8 @@
 namespace mm {
 
 struct vma {
+  enum class vma_flags { mapped, bypass_wxorx, count = 2 };
+
   std::uintptr_t address{0x0};
 
   // num of pages
@@ -20,9 +23,7 @@ struct vma {
 
   protection protect{protection::kernel | protection::read | protection::write};
 
-  // this is not really used by the tree but by virtual_allocate
-  bool mapped{false};
-  bool bypass_wxorx{false};
+  utils::bitflags<vma_flags> flags;
 };
 
 struct vma_less {

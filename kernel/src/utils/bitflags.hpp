@@ -11,7 +11,7 @@ template <typename E>
 concept scoped_enum =
     std::is_enum_v<E> && !std::is_convertible_v<E, std::underlying_type_t<E>>;
 
-template <scoped_enum E, std::size_t N = static_cast<std::size_t>(E::Count)>
+template <scoped_enum E, std::size_t N = static_cast<std::size_t>(E::count)>
 class bitflags {
 private:
   std::bitset<N> bits_;
