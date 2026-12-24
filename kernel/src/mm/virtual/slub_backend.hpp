@@ -1,7 +1,6 @@
 #pragma once
 
 #include <mm/slub.hpp>
-#include <mm/virtual/allocator.hpp>
 #include <mm/kernel_mm.hpp>
 #include <vendor/magic_enum.hpp>
 

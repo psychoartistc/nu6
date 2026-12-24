@@ -23,7 +23,7 @@ struct vma {
 
   protection protect{protection::kernel | protection::read | protection::write};
 
-  utils::bitflags<vma_flags> flags;
+  utils::bitflags<vma_flags> flags{};
 };
 
 struct vma_less {

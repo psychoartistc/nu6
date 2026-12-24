@@ -7,6 +7,7 @@
 #include <std/spinlock.hpp>
 #include <arch/mm/paging.hpp>
 #include <mm/virtual/protection.hpp>
+#include <mm/virtual/vma_tree.hpp>
 
 namespace mm {
 namespace tlb {
@@ -137,6 +138,9 @@ public:
   void tlb_flush(const tlb::flush_batch &batch);
 
   void clone_bootloader_pages();
+
+  std::expected<void, page_table::error_code> map_vma(vma &vma, protection prot,
+                                                      bool bypass_wxorx);
 };
 
 } // namespace mm
