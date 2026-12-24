@@ -50,8 +50,8 @@ void idt::reload() {
   // s_logger.info("reloaded");
 }
 
-std::array<idt::entry, idt::ENTRY_COUNT> idt::s_idt{0};
-idt::ptr idt::s_idtPtr{0x0};
+std::array<idt::entry, idt::ENTRY_COUNT> idt::s_idt;
+idt::ptr idt::s_idtPtr{.limit = 0x0, .base = 0x0};
 logging::named_logger idt::s_logger{"idt"};
 
 } // namespace arch

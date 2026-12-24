@@ -45,5 +45,6 @@ public:
   static std::shared_ptr<task> current();
 
   bool is_kernel() const { return m_bIsKernel; }
+  std::int8_t nice() const { return m_nice; }
 };
 } // namespace proc

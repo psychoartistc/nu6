@@ -1,5 +1,6 @@
 #pragma once
 
+#include <logging/logging.hpp>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -57,6 +58,8 @@ public:
   static inline constexpr std::array<std::uint64_t, IST_EXCEPTIONS_NUM>
       IST_EXCEPTIONS_INT_NO = {CPU_EXCEPT_DOUBLE_FAULT, CPU_EXCEPT_NMI,
                                CPU_EXCEPT_DEBUG, CPU_EXCEPT_MACHINE_CHECK};
+
+  static logging::named_logger s_logger;
 
 public:
   static void handle_page_fault();

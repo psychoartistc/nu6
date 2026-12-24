@@ -3,7 +3,7 @@
 
 namespace proc {
 void process::on_exception(std::uint64_t fault) {
-  pr_info("0x%p faulted in userland!", fault);
+  pr_info("0x%p faulted in userland! pid: %d", fault, m_pid);
 }
 
 void process::set_current() { s_pCurrent = shared_from_this(); }

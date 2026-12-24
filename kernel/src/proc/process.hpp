@@ -15,15 +15,20 @@ private:
 private:
   mm::user_address_space m_addressSpace;
   std::vector<pointer> m_children;
+  int m_pid{0};
 
   static pointer s_pCurrent;
 
 public:
+  process();
+
   void set_current();
 
   void on_exception(std::uint64_t int_no);
 
   mm::user_address_space &address_space();
+
+  int pid() const { return m_pid; }
 
   static pointer current();
   static void enter_kernel();

@@ -29,7 +29,7 @@ bool madt_parser::parse(table_header *hdr) {
         continue;
       }
 
-      auto &ioapicref = ctl::ioapic::all().emplace_back(std::move(ioapic));
+      ctl::ioapic::all().emplace_back(std::move(ioapic));
     }
 
     if (entry->length == 0)

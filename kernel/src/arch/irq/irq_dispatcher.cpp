@@ -10,7 +10,7 @@ namespace arch::irq {
 std::array<irq_dispatcher::irq_handler_t, MAX_IRQS> irq_dispatcher::s_entries{};
 
 static inline constexpr bool is_ist_irq(std::uint64_t num) {
-  for (int i = 0; i < exceptions::IST_EXCEPTIONS_NUM; i++) {
+  for (std::uint64_t i = 0; i < exceptions::IST_EXCEPTIONS_NUM; i++) {
     std::uint64_t istNum = exceptions::IST_EXCEPTIONS_INT_NO[i];
     if (istNum == num)
       return true;

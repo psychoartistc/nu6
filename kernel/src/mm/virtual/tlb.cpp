@@ -4,6 +4,8 @@
 namespace mm {
 namespace tlb {
 void on_shootdown(page_table &tbl, const flush_batch &batch) {
+  (void)tbl;
+  (void)batch;
   // pr_info("shootdown");
 }
 } // namespace tlb

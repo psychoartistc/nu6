@@ -7,6 +7,7 @@
 #include <mm/virtual/allocator.hpp>
 
 namespace arch::irq {
+logging::named_logger exceptions::s_logger{"exceptions"};
 void exceptions::handle_page_fault() {
   namespace kmm = ::mm;
 
@@ -36,8 +37,13 @@ void exceptions::handle_page_fault() {
   kmm::vma *found = tree.find(faulting);
   if (!found)
     currentProc->on_exception(CPU_EXCEPT_PAGE_FAULT);
-  else
+  else {
     auto res = kmm::map_vma(pt, *found, found->protect, found->bypass_wxorx);
+    if (!res)
+      s_logger.error(
+          "failed to map demand paged vma [0x%p, 0x%p] to process %d",
+          currentProc->pid());
+  }
 }
 
 void exceptions::install() {
